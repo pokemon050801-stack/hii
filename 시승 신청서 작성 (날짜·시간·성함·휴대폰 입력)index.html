@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시승 신청서 작성</title>
+<style>
+  :root { --ink:#111; --sub:#666; --line:#d9d9d9; --err:#d1361f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif; color:var(--ink);
+         background:#e9e4de; min-height:100vh; padding:24px 16px; }
+  .card { max-width:816px; margin:0 auto; background:#fff; padding:48px 68px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .desc { font-size:13px; color:var(--sub); margin-bottom:32px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:20px 24px; }
+  .field { margin-bottom:20px; }
+  .field.full { grid-column:1 / -1; }
+  label.t { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+  label.t i { color:var(--err); font-style:normal; }
+  input, select { width:100%; height:48px; padding:0 14px; border:1px solid var(--line); font:inherit; font-size:14px; background:#fff; }
+  input:focus, select:focus { outline:none; border-color:var(--ink); }
+  input.invalid, select.invalid { border-color:var(--err); }
+  .msg { font-size:12px; color:var(--err); min-height:16px; margin-top:4px; }
+  .hint { font-size:12px; color:var(--sub); margin-top:4px; }
+  .toggle { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .toggle button { height:48px; border:1px solid var(--line); background:#fff; font:inherit; font-size:14px; cursor:pointer; color:var(--sub); }
+  .toggle button[aria-pressed="true"] { border:1.5px solid var(--ink); color:var(--ink); font-weight:600; }
+  .consent { background:#f6f6f6; padding:20px 28px; margin:8px 0 28px; }
+  .consent b { display:block; font-size:13px; margin-bottom:8px; }
+  .consent p { font-size:12px; color:var(--sub); margin:2px 0; line-height:1.6; }
+  .check { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13px; cursor:pointer; }
+  .check input { width:18px; height:18px; margin:0; }
+  .submit { width:100%; height:56px; background:var(--ink); color:#fff; border:0; font:inherit; font-size:16px; font-weight:600; cursor:pointer; }
+  .submit:disabled { background:#bbb; cursor:not-allowed; }
+  .done { text-align:center; padding:60px 0; }
+  .done h2 { font-size:22px; margin-bottom:12px; }
+  .done p { color:var(--sub); font-size:14px; line-height:1.7; }
+  @media (max-width:640px) { .card { padding:32px 24px; } .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="card" id="cardBody">
+  <form id="form" novalidate>
+    <h1>시승 신청서 작성</h1>
+    <p class="desc">원하시는 전시장과 날짜를 선택해 주세요.</p>
+
+    <div class="field full">
+      <label class="t" for="store">전시장 <i>*</i></label>
+      <select id="store" name="store">
+        <option value="">전시장을 선택해 주세요</option>
+        <option>강남 제1 전시장</option>
+        <option>강남 제2 전시장</option>
+        <option>분당 전시장</option>
+        <option>송도 전시장</option>
+      </select>
+      <div class="msg"></div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="t" for="date">희망 날짜 <i>*</i></label>
+        <input type="date" id="date" name="date">
+        <div class="hint">11월 중 선택 가능</div>
+        <div class="msg"></div>
+      </div>
+      <div class="field">
+        <label class="t" for="time">희망 시간 <i>*</i></label>
+        <select id="time" name="time">
+          <option value="">시간을 선택해 주세요</option>
+        </select>
+        <div class="msg"></div>
+      </div>
+
+      <div class="field">
+        <label class="t" for="name">성함 <i>*</i></label>
+        <input type="text" id="name" name="name" placeholder="홍길동" maxlength="20" autocomplete="name">
+        <div class="msg"></div>
+      </div>
+      <div class="field">
+        <label class="t" for="phone">휴대폰 번호 <i>*</i></label>
+        <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" maxlength="13" inputmode="numeric" autocomplete="tel">
+        <div class="msg"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="t">운전면허 보유 여부 <i>*</i></label>
+      <div class="toggle" id="license">
+        <button type="button" data-val="보유" aria-pressed="false">보유</button>
+        <button type="button" data-val="미보유" aria-pressed="false">미보유</button>
+      </div>
+      <div class="hint">시승은 유효한 운전면허 소지자만 이용 가능합니다.</div>
+      <div class="msg"></div>
+    </div>
+
+    <div class="consent">
+      <b>개인정보 수집·이용 동의</b>
+      <p>수집 항목: 성함, 휴대폰 번호, 이메일</p>
+      <p>목적: 시승 예약 확인 및 안내 (보유 기간: 시승 완료 후 1년)</p>
+      <label class="check">
+        <input type="checkbox" id="agree">
+        <span>개인정보 수집·이용에 동의합니다. (필수)</span>
+      </label>
+      <div class="msg" id="agreeMsg"></div>
+    </div>
+
+    <button class="submit" type="submit">시승 신청서 작성</button>
+  </form>
+</div>
+
+<script>
+  // ── 설정 ─────────────────────────────────────────
+  // 오늘은 2026-12-01이라 2026년 11월은 이미 지났습니다. 다음 해 11월로 설정했습니다.
+  const DATE_MIN = '2027-11-01';
+  const DATE_MAX = '2027-11-30';
+  const TIME_SLOTS = ['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+
+  const $ = id => document.getElementById(id);
+  const form = $('form');
+
+  // 시간 옵션 채우기
+  TIME_SLOTS.forEach(t => $('time').add(new Option(t, t)));
+
+  // 날짜 범위 제한
+  $('date').min = DATE_MIN;
+  $('date').max = DATE_MAX;
+
+  // 휴대폰 번호 자동 하이픈
+  $('phone').addEventListener('input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+    let v = d;
+    if (d.length > 7) v = d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+    else if (d.length > 3) v = d.slice(0,3) + '-' + d.slice(3);
+    e.target.value = v;
+  });
+
+  // 면허 토글
+  let license = '';
+  document.querySelectorAll('#license button').forEach(b => {
+    b.addEventListener('click', () => {
+      license = b.dataset.val;
+      document.querySelectorAll('#license button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      clearMsg($('license').parentElement);
+    });
+  });
+
+  function setErr(input, text) {
+    input.classList.add('invalid');
+    const msg = input.closest('.field').querySelector('.msg');
+    if (msg) msg.textContent = text;
+  }
+  function clearErr(input) {
+    input.classList.remove('invalid');
+    const msg = input.closest('.field').querySelector('.msg');
+    if (msg) msg.textContent = '';
+  }
+  function clearMsg(field) { const m = field.querySelector('.msg'); if (m) m.textContent = ''; }
+
+  function validate() {
+    let ok = true, first = null;
+    const check = (el, cond, text) => {
+      if (!cond) { setErr(el, text); ok = false; first = first || el; } else clearErr(el);
+    };
+    check($('store'), $('store').value !== '', '전시장을 선택해 주세요.');
+    const d = $('date').value;
+    check($('date'), d !== '' && d >= DATE_MIN && d <= DATE_MAX, '11월 날짜 중에서 선택해 주세요.');
+    check($('time'), $('time').value !== '', '희망 시간을 선택해 주세요.');
+    check($('name'), $('name').value.trim().length >= 2, '성함을 2자 이상 입력해 주세요.');
+    check($('phone'), /^010-\d{4}-\d{4}$/.test($('phone').value), '010-0000-0000 형식으로 입력해 주세요.');
+
+    const lf = $('license').parentElement;
+    if (!license) { lf.querySelector('.msg').textContent = '운전면허 보유 여부를 선택해 주세요.'; ok = false; first = first || $('license'); }
+    else lf.querySelector('.msg').textContent = '';
+
+    const agreeOk = $('agree').checked;
+    $('agreeMsg').textContent = agreeOk ? '' : '개인정보 수집·이용에 동의해 주세요.';
+    if (!agreeOk) { ok = false; first = first || $('agree'); }
+
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return ok;
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validate()) return;
+    const data = {
+      store: $('store').value,
+      date: $('date').value,
+      time: $('time').value,
+      name: $('name').value.trim(),
+      phone: $('phone').value,
+      license
+    };
+    console.log('시승 신청 데이터', data);
+    $('cardBody').innerHTML = `
+      <div class="done">
+        <h2>시승 신청이 접수되었습니다</h2>
+        <p>${data.store} · ${data.date} ${data.time}<br>${data.name}님, 확인 문자를 ${data.phone}로 보내드리겠습니다.</p>
+      </div>`;
+  });
+</script>
+</body>
+</html>
